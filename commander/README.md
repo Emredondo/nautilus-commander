@@ -28,7 +28,7 @@ El directorio de compilación debe estar fuera de `/tmp`: LocalSearch excluye es
 El paquete instala los componentes privados en `/usr/lib/nautilus-commander` y su lanzador en `/usr/bin/nautilus-commander`. Sus esquemas, servicio de activación e icono tienen nombres propios. No registra asociaciones MIME ni reclama `org.freedesktop.FileManager1`.
 
 ```sh
-sudo apt install ./nautilus-commander_0.1.0~rc2_amd64.deb
+sudo apt install ./nautilus-commander_0.1.0~rc3_amd64.deb
 sudo apt remove nautilus-commander
 ```
 
@@ -40,4 +40,5 @@ Consultar el informe de pruebas entregado con el paquete. Un paquete construido 
 
 ## Cambios
 
+- 0.1.0~rc3: muestra el panel correspondiente al reabrir una carpeta, activa los atajos desde el inicio y reduce el tamaño del DEB. Se eliminó la preparación de datos para un servicio D-Bus que Commander no publica.
 - 0.1.0~rc2: identidad y configuración separadas; icono de submarino; contenedor doble con vistas originales; F3 y panel activo; pestañas por panel; ajuste del cierre del panel; pruebas de integración de estado y transferencias. Se mantiene el motor de búsqueda y de operaciones de Nautilus.

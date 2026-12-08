@@ -4,10 +4,12 @@ set -eu
 build=$(realpath "${1:?Usage: package.sh BUILD_DIR OUTPUT_DIR}")
 out=$(realpath -m "${2:?Output directory required}")
 prefix=/usr/lib/nautilus-commander
+version=0.1.0~rc3
 mkdir -p "$out"
 stage=$(mktemp -d "$out/stage.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 meson install -C "$build" --no-rebuild --destdir "$stage" > "$out/install.log"
+strip --strip-unneeded "$stage$prefix/bin/nautilus-commander"
 mkdir -p "$stage/usr/bin" "$stage/usr/share/applications" "$stage/usr/share/dbus-1/services" "$stage/usr/share/icons/hicolor/scalable/apps" "$stage/usr/share/glib-2.0/schemas" "$stage/usr/share/doc/nautilus-commander" "$stage/DEBIAN"
 cat > "$stage/usr/bin/nautilus-commander" <<'WRAPPER'
 #!/bin/sh
@@ -31,9 +33,9 @@ source_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cp "$source_dir/LICENSE" "$stage/usr/share/doc/nautilus-commander/copyright"
 cp "$source_dir/commander/README.md" "$stage/usr/share/doc/nautilus-commander/README.md"
 cp "$source_dir/commander/TEST-REPORT.md" "$stage/usr/share/doc/nautilus-commander/TEST-REPORT.md"
-cat > "$stage/DEBIAN/control" <<'CONTROL'
+cat > "$stage/DEBIAN/control" <<CONTROL
 Package: nautilus-commander
-Version: 0.1.0~rc2
+Version: $version
 Architecture: amd64
 Maintainer: Nautilus Commander contributors <nautilus-commander@localhost>
 Section: utils
@@ -44,4 +46,4 @@ Description: GNOME Files fork with independent dual-pane navigation
  a second pane. This release candidate requires desktop validation.
 CONTROL
 printf 'activate-noawait /usr/share/glib-2.0/schemas\nactivate-noawait /usr/share/icons/hicolor\n' > "$stage/DEBIAN/triggers"
-dpkg-deb --root-owner-group --build "$stage" "$out/nautilus-commander_0.1.0~rc2_amd64.deb"
+dpkg-deb --root-owner-group --build "$stage" "$out/nautilus-commander_${version}_amd64.deb"
