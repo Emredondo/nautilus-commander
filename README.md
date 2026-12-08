@@ -6,9 +6,8 @@ Fork de GNOME Files 48.3, basado en el código fuente Debian 48.3-2. GPL-3.0-or-
 
 La **RC3** es una versión candidata de prueba para Debian 13 AMD64.
 
-- [Descargar el instalador DEB](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc3/nautilus-commander_0.1.0.rc3_amd64.deb)
-- [Descargar el código fuente completo](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc3/nautilus-commander-source-rc3.tar.gz)
-- [Consultar la versión y sus archivos](https://github.com/Emredondo/nautilus-commander/releases/tag/v0.1.0-rc3)
+- [Descargar el instalador DEB](https://github.com/Emredondo/nautilus-commander/raw/refs/heads/main/nautilus-commander_0.1.0.rc3_amd64.deb)
+- [Descargar el código fuente completo](https://github.com/Emredondo/nautilus-commander/raw/refs/heads/main/nautilus-commander-source-rc3.tar.gz)
 - [Explorar el código fuente en GitHub](https://github.com/Emredondo/nautilus-commander/tree/main/src)
 
 Para instalar el DEB, ejecutá este comando desde la carpeta de descargas:
