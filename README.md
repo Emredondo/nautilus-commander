@@ -4,17 +4,17 @@ Fork de GNOME Files 48.3, basado en el código fuente Debian 48.3-2. GPL-3.0-or-
 
 ## Descargar e instalar
 
-Esta es una **versión candidata de prueba** para Debian 13 AMD64.
+La **RC3** es una versión candidata de prueba para Debian 13 AMD64.
 
-- [Descargar el instalador DEB](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc2/nautilus-commander_0.1.0.rc2_amd64.deb)
-- [Descargar el código fuente completo](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc2/nautilus-commander-source-rc2.tar.gz)
-- [Consultar la versión y sus archivos](https://github.com/Emredondo/nautilus-commander/releases/tag/v0.1.0-rc2)
+- [Descargar el instalador DEB](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc3/nautilus-commander_0.1.0.rc3_amd64.deb)
+- [Descargar el código fuente completo](https://github.com/Emredondo/nautilus-commander/releases/download/v0.1.0-rc3/nautilus-commander-source-rc3.tar.gz)
+- [Consultar la versión y sus archivos](https://github.com/Emredondo/nautilus-commander/releases/tag/v0.1.0-rc3)
 - [Explorar el código fuente en GitHub](https://github.com/Emredondo/nautilus-commander/tree/main/src)
 
-Los archivos DEB y de fuentes también están en la lista de archivos de este repositorio. El DEB descargado de la versión se instala desde la carpeta de descargas con:
+Para instalar el DEB, ejecutá este comando desde la carpeta de descargas:
 
 ```sh
-sudo apt install ./nautilus-commander_0.1.0.rc2_amd64.deb
+sudo apt install ./nautilus-commander_0.1.0.rc3_amd64.deb
 ```
 
 El paquete aún requiere pruebas adicionales; consultar [el informe](commander/TEST-REPORT.md).
@@ -45,7 +45,7 @@ El directorio de compilación debe estar fuera de `/tmp`: LocalSearch excluye es
 El paquete instala los componentes privados en `/usr/lib/nautilus-commander` y su lanzador en `/usr/bin/nautilus-commander`. Sus esquemas, servicio de activación e icono tienen nombres propios. No registra asociaciones MIME ni reclama `org.freedesktop.FileManager1`.
 
 ```sh
-sudo apt install ./nautilus-commander_0.1.0~rc2_amd64.deb
+sudo apt install ./nautilus-commander_0.1.0~rc3_amd64.deb
 sudo apt remove nautilus-commander
 ```
 
@@ -57,4 +57,5 @@ Consultar el informe de pruebas entregado con el paquete. Un paquete construido 
 
 ## Cambios
 
+- 0.1.0~rc3: muestra el panel correspondiente al reabrir una carpeta, activa los atajos desde el inicio y reduce el tamaño del DEB. Se eliminó la preparación de datos para un servicio D-Bus que Commander no publica.
 - 0.1.0~rc2: identidad y configuración separadas; icono de submarino; contenedor doble con vistas originales; F3 y panel activo; pestañas por panel; ajuste del cierre del panel; pruebas de integración de estado y transferencias. Se mantiene el motor de búsqueda y de operaciones de Nautilus.
