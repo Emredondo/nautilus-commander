@@ -30,14 +30,6 @@ libnautilus_sources = [
   ),
   resources,
   gnome.gdbus_codegen(
-    'nautilus-freedesktop-generated',
-    join_paths(
-      meson.project_source_root(), 'data', 'freedesktop-dbus-interfaces.xml'
-    ),
-    interface_prefix: 'org.freedesktop',
-    namespace: 'NautilusFreedesktop'
-  ),
-  gnome.gdbus_codegen(
     'nautilus-generated',
     join_paths(
       meson.project_source_root(), 'data', 'dbus-interfaces.xml'
@@ -87,8 +79,6 @@ libnautilus_sources = [
   'nautilus-files-view-dnd.h',
   'nautilus-floating-bar.c',
   'nautilus-floating-bar.h',
-  'nautilus-freedesktop-dbus.c',
-  'nautilus-freedesktop-dbus.h',
   'nautilus-grid-cell.c',
   'nautilus-grid-cell.h',
   'nautilus-grid-view.c',

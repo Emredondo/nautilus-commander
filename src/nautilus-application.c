@@ -51,7 +51,6 @@
 #include "nautilus-file-operations.h"
 #include "nautilus-file-undo-manager.h"
 #include "nautilus-file-utilities.h"
-#include "nautilus-freedesktop-dbus.h"
 #include "nautilus-global-preferences.h"
 #include "nautilus-icon-info.h"
 #include "nautilus-module.h"
@@ -74,7 +73,6 @@ typedef struct
 {
     NautilusProgressPersistenceHandler *progress_handler;
     NautilusDBusManager *dbus_manager;
-    NautilusFreedesktopDBus *fdb_manager;
     NautilusPortal *portal_implementation;
 
     NautilusBookmarkList *bookmark_list;
@@ -1251,10 +1249,6 @@ nautilus_application_dbus_register (GApplication     *app,
         return FALSE;
     }
 
-    /* Do not claim org.freedesktop.FileManager1 from the system file manager.
-     * The local skeleton is retained for existing window-state bookkeeping. */
-    priv->fdb_manager = nautilus_freedesktop_dbus_new ();
-
     if (g_strcmp0 (g_getenv ("RUNNING_TESTS"), "TRUE") != 0)
     {
         priv->portal_implementation = nautilus_portal_new ();
@@ -1290,11 +1284,6 @@ nautilus_application_dbus_unregister (GApplication    *app,
         g_clear_object (&priv->dbus_manager);
     }
 
-    if (priv->fdb_manager)
-    {
-        g_clear_object (&priv->fdb_manager);
-    }
-
     if (priv->portal_implementation != NULL)
     {
         nautilus_portal_unregister (priv->portal_implementation);
@@ -1311,123 +1300,6 @@ nautilus_application_dbus_unregister (GApplication    *app,
 }
 
 static void
-update_dbus_opened_locations (NautilusApplication *self)
-{
-    NautilusApplicationPrivate *priv;
-    gint i;
-    GList *l, *sl;
-    GList *locations = NULL;
-    gsize locations_size = 0;
-    gchar **locations_array;
-    NautilusWindow *window;
-    GFile *location;
-    const gchar *dbus_object_path = NULL;
-
-    g_autoptr (GVariant) windows_to_locations = NULL;
-    GVariantBuilder windows_to_locations_builder;
-
-    g_return_if_fail (NAUTILUS_IS_APPLICATION (self));
-
-    priv = nautilus_application_get_instance_private (self);
-    dbus_object_path = g_application_get_dbus_object_path (G_APPLICATION (self));
-
-    g_return_if_fail (dbus_object_path);
-
-    g_variant_builder_init (&windows_to_locations_builder, G_VARIANT_TYPE ("a{sas}"));
-
-    for (l = priv->windows; l != NULL; l = l->next)
-    {
-        guint32 id;
-        g_autofree gchar *path = NULL;
-        GVariantBuilder locations_in_window_builder;
-
-        window = l->data;
-
-        g_variant_builder_init (&locations_in_window_builder, G_VARIANT_TYPE ("as"));
-
-        for (sl = nautilus_window_get_slots (window); sl; sl = sl->next)
-        {
-            NautilusWindowSlot *slot = sl->data;
-            location = nautilus_window_slot_get_location (slot);
-
-            if (location != NULL)
-            {
-                gchar *uri = g_file_get_uri (location);
-                GList *found = g_list_find_custom (locations, uri, (GCompareFunc) g_strcmp0);
-
-                g_variant_builder_add (&locations_in_window_builder, "s", uri);
-
-                if (!found)
-                {
-                    locations = g_list_prepend (locations, uri);
-                    ++locations_size;
-                }
-                else
-                {
-                    g_free (uri);
-                }
-            }
-        }
-
-        id = gtk_application_window_get_id (GTK_APPLICATION_WINDOW (window));
-        path = g_strdup_printf ("%s/window/%u", dbus_object_path, id);
-        g_variant_builder_add (&windows_to_locations_builder, "{sas}", path, &locations_in_window_builder);
-        g_variant_builder_clear (&locations_in_window_builder);
-    }
-
-    locations_array = g_new (gchar *, locations_size + 1);
-
-    for (i = 0, l = locations; l; l = l->next, ++i)
-    {
-        /* We reuse the locations string locations saved on list */
-        locations_array[i] = l->data;
-    }
-
-    locations_array[locations_size] = NULL;
-
-    nautilus_freedesktop_dbus_set_open_locations (priv->fdb_manager,
-                                                  (const gchar **) locations_array);
-
-    windows_to_locations = g_variant_ref_sink (g_variant_builder_end (&windows_to_locations_builder));
-    nautilus_freedesktop_dbus_set_open_windows_with_locations (priv->fdb_manager,
-                                                               windows_to_locations);
-
-    g_free (locations_array);
-    g_list_free_full (locations, g_free);
-}
-
-static void
-on_slot_location_changed (NautilusWindowSlot  *slot,
-                          GParamSpec          *pspec,
-                          NautilusApplication *self)
-{
-    update_dbus_opened_locations (self);
-}
-
-static void
-on_slot_added (NautilusWindow      *window,
-               NautilusWindowSlot  *slot,
-               NautilusApplication *self)
-{
-    if (nautilus_window_slot_get_location (slot))
-    {
-        update_dbus_opened_locations (self);
-    }
-
-    g_signal_connect (slot, "notify::location", G_CALLBACK (on_slot_location_changed), self);
-}
-
-static void
-on_slot_removed (NautilusWindow      *window,
-                 NautilusWindowSlot  *slot,
-                 NautilusApplication *self)
-{
-    update_dbus_opened_locations (self);
-
-    g_signal_handlers_disconnect_by_func (slot, on_slot_location_changed, self);
-}
-
-static void
 nautilus_application_window_added (GtkApplication *app,
                                    GtkWindow      *window)
 {
@@ -1440,8 +1312,6 @@ nautilus_application_window_added (GtkApplication *app,
     if (NAUTILUS_IS_WINDOW (window))
     {
         priv->windows = g_list_prepend (priv->windows, window);
-        g_signal_connect (window, "slot-added", G_CALLBACK (on_slot_added), app);
-        g_signal_connect (window, "slot-removed", G_CALLBACK (on_slot_removed), app);
     }
 }
 
@@ -1459,8 +1329,6 @@ nautilus_application_window_removed (GtkApplication *app,
     if (NAUTILUS_IS_WINDOW (window))
     {
         priv->windows = g_list_remove_all (priv->windows, window);
-        g_signal_handlers_disconnect_by_func (window, on_slot_added, app);
-        g_signal_handlers_disconnect_by_func (window, on_slot_removed, app);
     }
 
     /* if this was the last window, close the previewer */

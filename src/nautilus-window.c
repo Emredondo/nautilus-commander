@@ -1467,6 +1467,9 @@ nautilus_window_set_active_slot (NautilusWindow     *window,
                                  NautilusWindowSlot *new_slot)
 {
     NautilusWindowSlot *old_slot;
+    GtkWidget *panel = NULL;
+    GtkWidget *other_panel = NULL;
+    gboolean reveal_panel;
 
     g_assert (NAUTILUS_IS_WINDOW (window));
 
@@ -1483,12 +1486,24 @@ nautilus_window_set_active_slot (NautilusWindow     *window,
         {
             window->tab_view = window->left_tab_view;
             window->tab_bar = window->left_tab_bar;
+            panel = window->left_panel;
+            other_panel = window->right_panel;
         }
         else if (gtk_widget_is_ancestor (GTK_WIDGET (new_slot), GTK_WIDGET (window->right_tab_view)))
         {
             window->tab_view = window->right_tab_view;
             window->tab_bar = window->right_tab_bar;
+            panel = window->right_panel;
+            other_panel = window->left_panel;
         }
+    }
+
+    /* An external open can select a tab in the pane hidden by F3. */
+    reveal_panel = !window->dual_pane && panel != NULL && !gtk_widget_get_visible (panel);
+    if (reveal_panel)
+    {
+        gtk_widget_set_visible (panel, TRUE);
+        gtk_widget_set_visible (other_panel, FALSE);
     }
 
     if (old_slot == new_slot)
@@ -1519,6 +1534,11 @@ nautilus_window_set_active_slot (NautilusWindow     *window,
 
         on_location_changed (window);
         update_cursor (window);
+
+        if (reveal_panel)
+        {
+            gtk_widget_grab_focus (GTK_WIDGET (new_slot));
+        }
     }
 
     update_pane_indicator (window);

@@ -3231,22 +3231,28 @@ remove_directory_from_templates_directory_list (NautilusFilesView *view,
 }
 
 static void
+set_active_shortcuts (NautilusFilesViewPrivate *priv,
+                      gboolean                  active)
+{
+    priv->active = active;
+    gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (priv->shortcuts),
+                                                 active ? GTK_PHASE_BUBBLE : GTK_PHASE_NONE);
+}
+
+static void
 slot_active_changed (NautilusWindowSlot *slot,
                      GParamSpec         *pspec,
                      NautilusFilesView  *view)
 {
-    NautilusFilesViewPrivate *priv;
+    NautilusFilesViewPrivate *priv = nautilus_files_view_get_instance_private (view);
+    gboolean active = nautilus_window_slot_get_active (slot);
 
-    priv = nautilus_files_view_get_instance_private (view);
-
-    if (priv->active == nautilus_window_slot_get_active (slot))
+    if (priv->active == active)
     {
         return;
     }
 
-    priv->active = nautilus_window_slot_get_active (slot);
-    gtk_event_controller_set_propagation_phase (GTK_EVENT_CONTROLLER (priv->shortcuts),
-                                                priv->active ? GTK_PHASE_BUBBLE : GTK_PHASE_NONE);
+    set_active_shortcuts (priv, active);
 
     if (priv->active)
     {
@@ -9480,7 +9486,7 @@ on_parent_changed (GObject    *object,
     {
         if (nautilus_window_slot_get_active (priv->slot))
         {
-            priv->active = TRUE;
+            set_active_shortcuts (priv, TRUE);
             gtk_widget_insert_action_group (GTK_WIDGET (gtk_widget_get_root (widget)),
                                             "view",
                                             G_ACTION_GROUP (priv->view_action_group));
@@ -9495,6 +9501,7 @@ on_parent_changed (GObject    *object,
          */
         if (priv->active)
         {
+            set_active_shortcuts (priv, FALSE);
             gtk_widget_insert_action_group (GTK_WIDGET (gtk_widget_get_root (GTK_WIDGET (priv->slot))),
                                             "view",
                                             NULL);
