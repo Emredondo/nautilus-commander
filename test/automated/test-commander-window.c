@@ -95,9 +95,23 @@ int main (int argc, char **argv)
     settle ();
     g_assert_true (nautilus_window_get_active_slot (window) == right);
     g_assert_cmpuint (g_list_length (nautilus_window_get_slots (window)), ==, 2);
+    g_assert_false (gtk_widget_get_mapped (GTK_WIDGET (left)));
+    g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (right)));
+
+    /* Opening a folder already in a hidden pane must make that pane visible. */
+    GFile *files[] = { first };
+    g_application_open (G_APPLICATION (app), files, G_N_ELEMENTS (files), "");
+    settle ();
+    g_assert_true (nautilus_window_get_active_slot (window) == left);
+    g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (left)));
+    g_assert_false (gtk_widget_get_mapped (GTK_WIDGET (right)));
+
     g_action_group_activate_action (G_ACTION_GROUP (window), "toggle-dual-pane", NULL);
     settle ();
-    g_assert_true (nautilus_window_get_active_slot (window) == right);
+    g_assert_true (nautilus_window_get_active_slot (window) == left);
+    g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (left)));
+    g_assert_true (gtk_widget_get_mapped (GTK_WIDGET (right)));
+    nautilus_window_set_active_slot (window, right);
     g_assert_true (g_file_equal (nautilus_window_slot_get_location (left), first));
     g_assert_true (g_file_equal (nautilus_window_slot_get_location (right), second));
     g_action_group_activate_action (G_ACTION_GROUP (window), "new-tab", NULL);
